@@ -191,9 +191,39 @@ async function saveRecipe(e){
   if(result.error){alert("保存できませんでした："+result.error.message);return}
   show("editor",false);await loadRecipes();alert("保存しました。");
 }
+
 async function exportPNG(){
-  const canvas=await html2canvas($("printCard"),{backgroundColor:"#ffffff",scale:2});
-  const a=document.createElement("a");a.download=(activeRecipe.name||"recipe")+".png";a.href=canvas.toDataURL("image/png");a.click();
+  const imageWindow = window.open("about:blank", "_blank");
+
+  if (!imageWindow) {
+    alert("画像を開けませんでした。Safariのポップアップ設定を確認してください。");
+    return;
+  }
+
+  try {
+    const canvas = await html2canvas($("printCard"), {
+      backgroundColor: "#ffffff",
+      scale: 2
+    });
+
+    imageWindow.document.open();
+    imageWindow.document.write(
+      '<!doctype html><html lang="ja"><head>' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>レシピ画像</title>' +
+      '<style>body{margin:0;padding:16px;font-family:sans-serif;background:#f3f5f6}p{font-size:14px}img{display:block;width:100%;height:auto;background:white}</style>' +
+      '</head><body><p>画像を長押しして「写真に保存」を選んでください。</p></body></html>'
+    );
+    imageWindow.document.close();
+
+    const img = imageWindow.document.createElement("img");
+    img.src = canvas.toDataURL("image/png");
+    imageWindow.document.body.appendChild(img);
+
+  } catch (e) {
+    imageWindow.close();
+    throw e;
+  }
 }
 function exportPDF(){window.print()}
 async function boot(){
