@@ -28,6 +28,9 @@ textarea{resize:vertical;min-height:88px}
 .ingredient-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.55fr) auto;gap:8px;margin-bottom:8px}
 .ingredient-row button{padding:8px 10px}
 .detail-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.detail-head h2{font-size:23px;margin:0 0 5px}
+.print-card{padding:24px;background:#fff}
+.print-title{margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.print-title h2{font-size:26px;margin:6px 0 0}
 table{border-collapse:collapse;width:100%;margin-top:8px}td{padding:10px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:650}
 .photo{max-width:100%;max-height:260px;object-fit:contain;border-radius:9px;margin-top:12px}
 .hidden{display:none!important}.status{padding:10px 12px;border-radius:9px;background:#eef2f3;font-size:13px;margin-bottom:12px}
@@ -86,10 +89,13 @@ table{border-collapse:collapse;width:100%;margin-top:8px}td{padding:10px 4px;bor
 
   <section id="detail" class="panel hidden">
     <div class="detail-head">
-      <div><div class="muted" id="detailCategory"></div><h2 id="detailName"></h2></div>
-      <button id="closeDetail" class="secondary no-print">閉じる</button>
-    </div>
-    <div class="print-card" id="printCard">
+  <button id="closeDetail" class="secondary no-print">閉じる</button>
+</div>
+<div class="print-card" id="printCard">
+  <div class="print-title">
+    <div class="muted" id="detailCategory"></div>
+    <h2 id="detailName"></h2>
+  </div>
       <div class="muted" style="font-weight:700;letter-spacing:.1em">INGREDIENTS</div>
       <table><tbody id="detailIngredients"></tbody></table>
       <div id="detailMemoWrap" style="margin-top:18px"><div class="muted" style="font-weight:700">MEMO</div><p id="detailMemo" style="white-space:pre-wrap"></p></div>
