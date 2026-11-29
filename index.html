@@ -131,10 +131,34 @@ function renderList(){
   list.forEach(r=>{let b=document.createElement("button");b.className="recipe-item";b.innerHTML=`<strong>${escapeHtml(r.name)}</strong><small>${escapeHtml(r.category)} ・ ${(r.ingredients||[]).length}項目</small>`;b.onclick=()=>openDetail(r);$("recipeList").append(b)});
   show("emptyList",list.length===0);
 }
+
 function addIngredient(name="",amount=""){
-  const row=document.createElement("div");row.className="ingredient-row";
-  row.innerHTML=`<input class="ing-name" placeholder="具材名" value="${escapeHtml(name)}" required><input class="ing-amount" placeholder="分量・単位" value="${escapeHtml(amount)}" required><button type="button" class="danger" aria-label="行を削除">×</button>`;
-  row.querySelector("button").onclick=()=>row.remove();$("ingredients").append(row);
+  const row=document.createElement("div");
+  row.className="ingredient-row";
+
+  const nameInput=document.createElement("input");
+  nameInput.className="ing-name";
+  nameInput.placeholder="具材名";
+  nameInput.required=true;
+  nameInput.autocomplete="off";
+  nameInput.value=name;
+
+  const amountInput=document.createElement("input");
+  amountInput.className="ing-amount";
+  amountInput.placeholder="分量・単位";
+  amountInput.required=true;
+  amountInput.autocomplete="off";
+  amountInput.value=amount;
+
+  const removeButton=document.createElement("button");
+  removeButton.type="button";
+  removeButton.className="danger";
+  removeButton.setAttribute("aria-label","行を削除");
+  removeButton.textContent="×";
+  removeButton.onclick=()=>row.remove();
+
+  row.append(nameInput,amountInput,removeButton);
+  $("ingredients").append(row);
 }
 function resetEditor(r=null){
   $("recipeForm").reset();$("recipeId").value=r?.id||"";$("recipeName").value=r?.name||"";$("category").value=r?.category||CATEGORIES[0];$("memo").value=r?.memo||"";
