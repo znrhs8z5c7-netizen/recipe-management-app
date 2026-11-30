@@ -136,6 +136,7 @@ table{border-collapse:collapse;width:100%;margin-top:8px}td{padding:10px 4px;bor
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* READMEに記載の手順で、下記2項目を設定してください */
 const SUPABASE_URL = "https://gtpkfdkkqebkanzjwyrk.supabase.co";
@@ -144,7 +145,7 @@ const CATEGORIES = ["ソース・ドレッシング","冷菜","温菜","スー�
 let db=null, recipes=[], selectedCategory="すべて", currentPhotoData=null, activeRecipe=null;
 
 const $=id=>document.getElementById(id);
-function configured(){return SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_")}
+function configured(){return SUPABASE_はたURL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_")}
 function msg(el,text){el.textContent=text}
 function show(id,yes=true){$(id).classList.toggle("hidden",!yes)}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -256,7 +257,87 @@ async function exportPNG(){
     throw e;
   }
 }
-function exportPDF(){window.print()}
+
+async function exportPDF(){
+  try {
+    if (!window.jspdf || !window.html2canvas) {
+      alert("PDF作成の準備ができていません。ページを再読み込みしてください。");
+      return;
+    }
+
+    const canvas = await html2canvas($("printCard"), {
+      backgroundColor: "#ffffff",
+      scale: 2,
+      useCORS: true
+    });
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4"
+    });
+
+    const pageWidth = 190;
+    const pageHeight = 277;
+    const sourcePageHeight = Math.floor(canvas.width * pageHeight / pageWidth);
+
+    for (let y = 0; y < canvas.height; y += sourcePageHeight) {
+      if (y > 0) pdf.addPage();
+
+      const sliceHeight = Math.min(sourcePageHeight, canvas.height - y);
+      const pageCanvas = document.createElement("canvas");
+      pageCanvas.width = canvas.width;
+      pageCanvas.height = sliceHeight;
+
+      const ctx = pageCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+      ctx.drawImage(
+        canvas,
+        0, y, canvas.width, sliceHeight,
+        0, 0, canvas.width, sliceHeight
+      );
+
+      const imageData = pageCanvas.toDataURL("image/jpeg", 0.92);
+      const imageHeight = sliceHeight * pageWidth / canvas.width;
+
+      pdf.addImage(
+        imageData, "JPEG", 10, 10,
+        pageWidth, imageHeight, undefined, "FAST"
+      );
+    }
+
+    const blob = pdf.output("blob");
+    const recipeName = $("detailName").textContent.trim() || "レシピ";
+    const filename = recipeName.replace(/[\\/:*?"<>|]/g, "_") + ".pdf";
+    const file = new File([blob], filename, {
+      type: "application/pdf"
+    });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "レシピPDF"
+      });
+    } else {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+  } catch (e) {
+    if (e.name === "AbortError") return;
+    console.error(e);
+    alert("PDFを作成できませんでした。もう一度お試しください。");
+  }
+}
+
 async function boot(){
   initCategories();
   if(!configured()){msg($("loginStatus"),"クラウド接続設定が未完了です。READMEの設定手順を先に行ってください。");$("loginForm").addEventListener("submit",e=>{e.preventDefault();alert("READMEの設定手順に沿ってSupabaseを接続してください。")});return}
